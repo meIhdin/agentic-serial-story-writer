@@ -24,13 +24,16 @@ EPISODES_MD_PATH = OUTPUTS_DIR / "episodes.md"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
 # --- Models ----------------------------------------------------------------
+# NOTE: llama-3.3-70b-versatile / llama-3.1-8b-instant have been retired from
+# this Groq account's model catalog (confirmed via client.models.list()); the
+# closest available large/small pair is substituted below. See DECISIONS.md.
 # Planner & Writer need strong long-form reasoning/prose quality.
-WRITER_MODEL = "llama-3.3-70b-versatile"
-PLANNER_MODEL = "llama-3.3-70b-versatile"
+WRITER_MODEL = "openai/gpt-oss-120b"
+PLANNER_MODEL = "openai/gpt-oss-120b"
 # Critic/Summarizer/Reconciler are cheap, high-throughput, structured tasks.
-CRITIC_MODEL = "llama-3.1-8b-instant"
-SUMMARIZER_MODEL = "llama-3.1-8b-instant"
-RECONCILER_MODEL = "llama-3.1-8b-instant"
+CRITIC_MODEL = "openai/gpt-oss-20b"
+SUMMARIZER_MODEL = "openai/gpt-oss-20b"
+RECONCILER_MODEL = "openai/gpt-oss-20b"
 
 # --- Story shape -----------------------------------------------------------
 TOTAL_EPISODES = 200
@@ -49,11 +52,34 @@ MAX_WRITER_RETRIES = 1  # one corrective retry on word-count/critic failure
 MAX_LLM_CALL_RETRIES = 3  # transient network/API error retries
 LLM_CALL_BACKOFF_SECONDS = 2.0
 
-# --- Cost tracking (USD per 1M tokens, Groq published pricing) -------------
+# Groq free tier enforces an 8k-30k TPM cap; 429s are the most likely failure
+# mode in a batch run, so they get their own longer exponential backoff budget.
+MAX_RATE_LIMIT_RETRIES = 6
+RATE_LIMIT_BACKOFF_BASE_SECONDS = 5.0  # 5s, 10s, 20s, 40s, 80s, 160s
+
+# Spacing between sequential episode calls in --batch-demo mode, to stay well
+# under the TPM cap rather than relying solely on reactive 429 backoff.
+BATCH_DEMO_INTER_EPISODE_DELAY_SECONDS = 2.0
+
+# --- Output token budgets ----------------------------------------------------
+# gpt-oss models are reasoning models: "reasoning_tokens" are billed out of the
+# completion budget before the visible answer, so budgets must be generous
+# enough to survive reasoning overhead (verified empirically against Groq).
+PLANNER_MAX_COMPLETION_TOKENS = 24000  # must fit all TOTAL_EPISODES beats as JSON
+WRITER_MAX_COMPLETION_TOKENS = 2000
+CRITIC_MAX_COMPLETION_TOKENS = 800
+RECONCILER_MAX_COMPLETION_TOKENS = 1200
+
+# Structured/deterministic tasks don't need deep reasoning; cutting effort to
+# "low" reduces reasoning-token overhead ~10x with no quality loss observed.
+REASONING_EFFORT_CREATIVE = "medium"  # planner, writer
+REASONING_EFFORT_STRUCTURED = "low"  # critic, reconciler
+
+# --- Cost tracking (USD per 1M tokens, verified Groq rates) -----------------
 # Used only for displaying estimated cost in the CLI; not billing-accurate.
 MODEL_PRICING_PER_1M_TOKENS: dict[str, dict[str, float]] = {
-    "llama-3.3-70b-versatile": {"prompt": 0.59, "completion": 0.79},
-    "llama-3.1-8b-instant": {"prompt": 0.05, "completion": 0.08},
+    "openai/gpt-oss-120b": {"prompt": 0.15, "completion": 0.60},
+    "openai/gpt-oss-20b": {"prompt": 0.075, "completion": 0.30},
 }
 
 # --- Misc --------------------------------------------------------------

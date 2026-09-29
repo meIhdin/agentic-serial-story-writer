@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, TypedDict
 
-from groq import Groq
+from groq import Groq, RateLimitError
 from langgraph.graph import END, StateGraph
 from pydantic import BaseModel
 
@@ -79,23 +79,37 @@ class LLMCallResult:
         ) / 1_000_000
 
 
-def _call_llm(messages: list[dict], model: str, temperature: float) -> LLMCallResult:
+def _call_llm(
+    messages: list[dict],
+    model: str,
+    temperature: float,
+    max_completion_tokens: int | None = None,
+    reasoning_effort: str | None = None,
+) -> LLMCallResult:
     """One resilient Groq chat completion call with latency/usage capture.
 
-    Retries transient errors (network/rate-limit/timeout) up to
-    MAX_LLM_CALL_RETRIES times with linear backoff.
+    Retries transient network/timeout errors up to MAX_LLM_CALL_RETRIES times
+    with linear backoff. HTTP 429 (rate limit) gets its own longer budget of
+    exponential backoff, since Groq's free-tier TPM limit is the most likely
+    failure mode during a batch run.
     """
     client = _get_client()
     last_error: Exception | None = None
-    for attempt in range(1, config.MAX_LLM_CALL_RETRIES + 1):
+    max_attempts = max(config.MAX_LLM_CALL_RETRIES, config.MAX_RATE_LIMIT_RETRIES)
+    for attempt in range(1, max_attempts + 1):
         start = time.perf_counter()
         try:
-            resp = client.chat.completions.create(
+            kwargs: dict[str, Any] = dict(
                 model=model,
                 messages=messages,
                 temperature=temperature,
                 timeout=config.LLM_REQUEST_TIMEOUT_SECONDS,
             )
+            if max_completion_tokens is not None:
+                kwargs["max_completion_tokens"] = max_completion_tokens
+            if reasoning_effort is not None:
+                kwargs["reasoning_effort"] = reasoning_effort
+            resp = client.chat.completions.create(**kwargs)
             latency = time.perf_counter() - start
             usage = resp.usage
             return LLMCallResult(
@@ -105,13 +119,18 @@ def _call_llm(messages: list[dict], model: str, temperature: float) -> LLMCallRe
                 latency_seconds=latency,
                 model=model,
             )
+        except RateLimitError as exc:
+            last_error = exc
+            if attempt < config.MAX_RATE_LIMIT_RETRIES:
+                backoff = config.RATE_LIMIT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1))
+                time.sleep(backoff)
         except Exception as exc:  # noqa: BLE001 - deliberately broad, retried below
             last_error = exc
             if attempt < config.MAX_LLM_CALL_RETRIES:
                 time.sleep(config.LLM_CALL_BACKOFF_SECONDS * attempt)
-    raise RuntimeError(
-        f"Groq call failed after {config.MAX_LLM_CALL_RETRIES} attempts: {last_error}"
-    )
+            else:
+                break  # non-rate-limit retry budget exhausted, stop early
+    raise RuntimeError(f"Groq call failed after {max_attempts} attempts: {last_error}")
 
 
 def _strip_fences(text: str) -> str:
@@ -124,14 +143,19 @@ def _strip_fences(text: str) -> str:
 
 
 def _call_structured(
-    messages: list[dict], model: str, temperature: float, schema: type[BaseModel]
+    messages: list[dict],
+    model: str,
+    temperature: float,
+    schema: type[BaseModel],
+    max_completion_tokens: int | None = None,
+    reasoning_effort: str | None = None,
 ) -> tuple[BaseModel, LLMCallResult]:
     """Call the LLM and parse its reply as `schema`, retrying with a repair
     instruction if the JSON is malformed or fails validation."""
     working_messages = list(messages)
     last_error: Exception | None = None
     for attempt in range(1, config.MAX_LLM_CALL_RETRIES + 1):
-        result = _call_llm(working_messages, model, temperature)
+        result = _call_llm(working_messages, model, temperature, max_completion_tokens, reasoning_effort)
         try:
             parsed = schema.model_validate(json.loads(_strip_fences(result.content)))
             return parsed, result
@@ -187,7 +211,12 @@ def plan_arc_node(premise: str) -> tuple[ArcPlanResponse, LLMCallResult]:
     """Generate the full macro arc (all TOTAL_EPISODES beats + opening cast)."""
     messages = build_planner_messages(premise)
     return _call_structured(
-        messages, config.PLANNER_MODEL, config.DEFAULT_TEMPERATURE_PLANNER, ArcPlanResponse
+        messages,
+        config.PLANNER_MODEL,
+        config.DEFAULT_TEMPERATURE_PLANNER,
+        ArcPlanResponse,
+        max_completion_tokens=config.PLANNER_MAX_COMPLETION_TOKENS,
+        reasoning_effort=config.REASONING_EFFORT_CREATIVE,
     )
 
 
@@ -208,7 +237,12 @@ def reconciler_node(
         previous_rolling_summary=previous_rolling_summary,
     )
     return _call_structured(
-        messages, config.RECONCILER_MODEL, config.DEFAULT_TEMPERATURE_RECONCILER, ReconcilerOutput
+        messages,
+        config.RECONCILER_MODEL,
+        config.DEFAULT_TEMPERATURE_RECONCILER,
+        ReconcilerOutput,
+        max_completion_tokens=config.RECONCILER_MAX_COMPLETION_TOKENS,
+        reasoning_effort=config.REASONING_EFFORT_STRUCTURED,
     )
 
 
@@ -253,7 +287,13 @@ def _writer_node(state: DraftState) -> DraftState:
         )
         messages = build_writer_retry_messages(state["writer_messages"], state["draft"], feedback)
 
-    result = _call_llm(messages, config.WRITER_MODEL, config.DEFAULT_TEMPERATURE_WRITER)
+    result = _call_llm(
+        messages,
+        config.WRITER_MODEL,
+        config.DEFAULT_TEMPERATURE_WRITER,
+        max_completion_tokens=config.WRITER_MAX_COMPLETION_TOKENS,
+        reasoning_effort=config.REASONING_EFFORT_CREATIVE,
+    )
     draft = result.content.strip()
     return {
         "writer_messages": messages,
@@ -271,12 +311,23 @@ def _critic_node(state: DraftState) -> DraftState:
         open_threads=state["open_threads"],
     )
     verdict, result = _call_structured(
-        messages, config.CRITIC_MODEL, config.DEFAULT_TEMPERATURE_CRITIC, CriticVerdict
+        messages,
+        config.CRITIC_MODEL,
+        config.DEFAULT_TEMPERATURE_CRITIC,
+        CriticVerdict,
+        max_completion_tokens=config.CRITIC_MAX_COMPLETION_TOKENS,
+        reasoning_effort=config.REASONING_EFFORT_STRUCTURED,
     )
     # Word count is checked deterministically in Python, not trusted from the LLM.
     word_count = state["word_count"]
     word_count_ok = config.EPISODE_MIN_WORDS <= word_count <= config.EPISODE_MAX_WORDS
     verdict.word_count_ok = word_count_ok
+    if not word_count_ok:
+        direction = "Cut" if word_count > config.EPISODE_MAX_WORDS else "Expand"
+        verdict.other_issues.append(
+            f"{direction} the draft: it is {word_count} words, required range is "
+            f"{config.EPISODE_MIN_WORDS}-{config.EPISODE_MAX_WORDS} words."
+        )
     verdict.passed = verdict.passed and word_count_ok
     return {
         "critic_verdict": verdict,

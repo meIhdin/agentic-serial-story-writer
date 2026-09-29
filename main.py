@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 import uuid
 
 from rich.console import Console
@@ -177,6 +178,8 @@ def gate2_episode_loop(story: StoryState, auto_approve: bool) -> None:
 
         if auto_approve:
             _approve_episode(story, ep_num, beat, result.draft, result.word_count)
+            if story.current_ep_index <= config.TOTAL_EPISODES:
+                time.sleep(config.BATCH_DEMO_INTER_EPISODE_DELAY_SECONDS)
             continue
 
         while True:
