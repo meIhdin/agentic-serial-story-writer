@@ -1,0 +1,23 @@
+# Secrets
+.env
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# OS
+.DS_Store
+
+# Generated story state / outputs (large / regenerable)
+outputs/*.json
+outputs/*.md
+!outputs/.gitkeep
+
+# Editor
+.vscode/
