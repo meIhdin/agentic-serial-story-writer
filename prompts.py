@@ -108,7 +108,15 @@ Hard rules:
 - Never show a character marked DEAD or MISSING acting normally as if alive
   and present, unless the scene is explicitly a flashback/vision/memory.
 - Honor every active Human Steering Directive — it overrides the original
-  arc beat's tone/pacing if they conflict.
+  arc beat's tone/pacing if they conflict. If a directive's event (e.g. a
+  death, a reveal, an arrival) already happened in the previous episode or
+  the rolling summary, treat it as DONE: do not re-stage or re-narrate it
+  again, only reference its aftermath in passing if relevant.
+- NEVER re-narrate, recap, or reprise scenes, dialogue, or events from the
+  previous episode. Do not re-describe something that already happened as if
+  it is happening for the first time. Open by advancing immediately from the
+  previous episode's cliffhanger into new action -- assume the reader just
+  read it and remembers it.
 - High narrative momentum: concrete sensory detail, scene-level action and
   dialogue, no generic filler or restating prior episodes' events verbatim.
 - Output ONLY the episode prose. No title header, no JSON, no author notes.
@@ -175,8 +183,8 @@ def build_writer_retry_messages(
 # --------------------------------------------------------------------------
 
 CRITIC_SYSTEM_PROMPT = """You are the Inconsistency Guard for a serialized fiction platform.
-You verify a drafted episode against the Story Bible and Open Plot Threads
-BEFORE a human ever reads it. You are strict and literal-minded.
+You verify a drafted episode against the Story Bible, Open Plot Threads, and the
+previous episode BEFORE a human ever reads it. You are strict and literal-minded.
 
 Check for:
 1. Word count: does the draft look within the required range (roughly count words)?
@@ -185,7 +193,12 @@ Check for:
    appear acting as if alive/present (outside flashback/vision/memory)?
 4. Contradictions: does the draft contradict any character's known location,
    relationship, or secret, or contradict an open thread's established facts?
-5. Repetition: does the draft just restate a prior beat with no new development?
+5. Repetition vs. the previous episode: compare the draft line-by-line against
+   the previous episode text provided below. Fail if the draft re-narrates the
+   same scene, event, dialogue, or beat that already happened in the previous
+   episode (e.g. replaying a death, reveal, or arrival that already occurred),
+   instead of advancing the story forward from its cliffhanger. Quote the
+   overlapping passages in `repetition_violations` if you find any.
 
 Be conservative: only fail on clear, specific violations you can name."""
 
@@ -196,9 +209,13 @@ def build_critic_messages(
     target_beat: ArcBeat,
     story_bible_characters: list[Character],
     open_threads: list[PlotThread],
+    previous_episode_text: str = "",
 ) -> list[dict]:
     user_prompt = f"""=== EPISODE DRAFT (Episode {target_beat.episode_num}) ===
 {episode_content}
+
+=== PREVIOUS EPISODE (verbatim, for repetition comparison) ===
+{previous_episode_text or "(this is the first episode)"}
 
 === STORY BIBLE (characters) ===
 {_characters_block(story_bible_characters)}

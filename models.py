@@ -148,6 +148,10 @@ class CriticVerdict(BaseModel):
     hook_ok: bool
     dead_character_violations: list[str] = Field(default_factory=list)
     contradiction_notes: list[str] = Field(default_factory=list)
+    repetition_violations: list[str] = Field(
+        default_factory=list,
+        description="Scenes/lines that re-narrate the previous episode instead of advancing",
+    )
     other_issues: list[str] = Field(default_factory=list)
     feedback: str = Field(
         default="", description="Actionable rewrite feedback if passed=False"

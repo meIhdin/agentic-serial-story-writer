@@ -100,6 +100,7 @@ def _render_draft_result(episode_num: int, result: engine.DraftResult) -> None:
     table.add_row("Hook OK", "yes" if verdict.hook_ok else "no")
     table.add_row("Dead-character violations", "; ".join(verdict.dead_character_violations) or "none")
     table.add_row("Contradictions", "; ".join(verdict.contradiction_notes) or "none")
+    table.add_row("Repetition violations", "; ".join(verdict.repetition_violations) or "none")
     table.add_row("Other issues", "; ".join(verdict.other_issues) or "none")
     console.print(table)
 

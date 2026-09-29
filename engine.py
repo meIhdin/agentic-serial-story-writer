@@ -79,6 +79,38 @@ class LLMCallResult:
         ) / 1_000_000
 
 
+def _call_llm_once(
+    messages: list[dict],
+    model: str,
+    temperature: float,
+    max_completion_tokens: int | None,
+    reasoning_effort: str | None,
+) -> LLMCallResult:
+    """A single raw Groq chat completion call, no retry logic."""
+    client = _get_client()
+    kwargs: dict[str, Any] = dict(
+        model=model,
+        messages=messages,
+        temperature=temperature,
+        timeout=config.LLM_REQUEST_TIMEOUT_SECONDS,
+    )
+    if max_completion_tokens is not None:
+        kwargs["max_completion_tokens"] = max_completion_tokens
+    if reasoning_effort is not None:
+        kwargs["reasoning_effort"] = reasoning_effort
+    start = time.perf_counter()
+    resp = client.chat.completions.create(**kwargs)
+    latency = time.perf_counter() - start
+    usage = resp.usage
+    return LLMCallResult(
+        content=resp.choices[0].message.content or "",
+        prompt_tokens=usage.prompt_tokens if usage else 0,
+        completion_tokens=usage.completion_tokens if usage else 0,
+        latency_seconds=latency,
+        model=model,
+    )
+
+
 def _call_llm(
     messages: list[dict],
     model: str,
@@ -91,36 +123,22 @@ def _call_llm(
     Retries transient network/timeout errors up to MAX_LLM_CALL_RETRIES times
     with linear backoff. HTTP 429 (rate limit) gets its own longer budget of
     exponential backoff, since Groq's free-tier TPM limit is the most likely
-    failure mode during a batch run.
+    failure mode during a batch run. If the rate-limit retry budget is
+    exhausted and a fallback model is configured (e.g. the model hit its
+    daily token cap, not just a transient per-minute limit), fails over to
+    the fallback model rather than blocking the whole run.
     """
-    client = _get_client()
     last_error: Exception | None = None
     max_attempts = max(config.MAX_LLM_CALL_RETRIES, config.MAX_RATE_LIMIT_RETRIES)
     for attempt in range(1, max_attempts + 1):
-        start = time.perf_counter()
         try:
-            kwargs: dict[str, Any] = dict(
-                model=model,
-                messages=messages,
-                temperature=temperature,
-                timeout=config.LLM_REQUEST_TIMEOUT_SECONDS,
-            )
-            if max_completion_tokens is not None:
-                kwargs["max_completion_tokens"] = max_completion_tokens
-            if reasoning_effort is not None:
-                kwargs["reasoning_effort"] = reasoning_effort
-            resp = client.chat.completions.create(**kwargs)
-            latency = time.perf_counter() - start
-            usage = resp.usage
-            return LLMCallResult(
-                content=resp.choices[0].message.content or "",
-                prompt_tokens=usage.prompt_tokens if usage else 0,
-                completion_tokens=usage.completion_tokens if usage else 0,
-                latency_seconds=latency,
-                model=model,
-            )
+            return _call_llm_once(messages, model, temperature, max_completion_tokens, reasoning_effort)
         except RateLimitError as exc:
             last_error = exc
+            # A daily-cap ("TPD") limit won't clear within our backoff window,
+            # unlike a per-minute ("TPM") limit -- stop burning retries on it.
+            if "per day" in str(exc) or "TPD" in str(exc):
+                break
             if attempt < config.MAX_RATE_LIMIT_RETRIES:
                 backoff = config.RATE_LIMIT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1))
                 time.sleep(backoff)
@@ -130,6 +148,15 @@ def _call_llm(
                 time.sleep(config.LLM_CALL_BACKOFF_SECONDS * attempt)
             else:
                 break  # non-rate-limit retry budget exhausted, stop early
+
+    fallback_model = config.MODEL_FALLBACKS.get(model)
+    if isinstance(last_error, RateLimitError) and fallback_model:
+        try:
+            # reasoning_effort is a gpt-oss-specific param; drop it for the fallback.
+            return _call_llm_once(messages, fallback_model, temperature, max_completion_tokens, None)
+        except Exception as fallback_exc:  # noqa: BLE001
+            last_error = fallback_exc
+
     raise RuntimeError(f"Groq call failed after {max_attempts} attempts: {last_error}")
 
 
@@ -283,6 +310,7 @@ def _writer_node(state: DraftState) -> DraftState:
         feedback = verdict.feedback or "; ".join(
             verdict.dead_character_violations
             + verdict.contradiction_notes
+            + verdict.repetition_violations
             + verdict.other_issues
         )
         messages = build_writer_retry_messages(state["writer_messages"], state["draft"], feedback)
@@ -309,6 +337,7 @@ def _critic_node(state: DraftState) -> DraftState:
         target_beat=state["target_beat"],
         story_bible_characters=state["story_bible_characters"],
         open_threads=state["open_threads"],
+        previous_episode_text=state.get("previous_episode_text", ""),
     )
     verdict, result = _call_structured(
         messages,
@@ -328,7 +357,7 @@ def _critic_node(state: DraftState) -> DraftState:
             f"{direction} the draft: it is {word_count} words, required range is "
             f"{config.EPISODE_MIN_WORDS}-{config.EPISODE_MAX_WORDS} words."
         )
-    verdict.passed = verdict.passed and word_count_ok
+    verdict.passed = verdict.passed and word_count_ok and not verdict.repetition_violations
     return {
         "critic_verdict": verdict,
         "call_log": state.get("call_log", []) + [result],

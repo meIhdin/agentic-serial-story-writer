@@ -35,6 +35,13 @@ CRITIC_MODEL = "openai/gpt-oss-20b"
 SUMMARIZER_MODEL = "openai/gpt-oss-20b"
 RECONCILER_MODEL = "openai/gpt-oss-20b"
 
+# Free-tier daily token caps (TPD) are scoped per-model. If a structured-task
+# model exhausts its daily cap mid-run, fall back to a different model on the
+# same account rather than blocking the whole run until the next day.
+MODEL_FALLBACKS: dict[str, str] = {
+    "openai/gpt-oss-20b": "qwen/qwen3.8-27b",
+}
+
 # --- Story shape -----------------------------------------------------------
 TOTAL_EPISODES = 200
 EPISODE_MIN_WORDS = 400
@@ -77,6 +84,8 @@ REASONING_EFFORT_STRUCTURED = "low"  # critic, reconciler
 
 # --- Cost tracking (USD per 1M tokens, verified Groq rates) -----------------
 # Used only for displaying estimated cost in the CLI; not billing-accurate.
+# Fallback models (see MODEL_FALLBACKS) without a verified rate show as $0.00
+# rather than a guessed number -- see DECISIONS.md.
 MODEL_PRICING_PER_1M_TOKENS: dict[str, dict[str, float]] = {
     "openai/gpt-oss-120b": {"prompt": 0.15, "completion": 0.60},
     "openai/gpt-oss-20b": {"prompt": 0.075, "completion": 0.30},
