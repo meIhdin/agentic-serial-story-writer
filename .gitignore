@@ -22,7 +22,7 @@ outputs/*.md
 !outputs/200_episode_arc.json
 !outputs/episodes_1_to_15.md
 !outputs/run_metrics.json
+!outputs/story_state.json
 
 # Editor
 .vscode/
-!outputs/story_state.json
