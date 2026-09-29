@@ -25,3 +25,4 @@ outputs/*.md
 
 # Editor
 .vscode/
+!outputs/story_state.json
