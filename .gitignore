@@ -14,10 +14,14 @@ venv/
 # OS
 .DS_Store
 
-# Generated story state / outputs (large / regenerable)
+# Generated story state / outputs (large / regenerable) -- except the
+# specific demo deliverables the take-home requires committed.
 outputs/*.json
 outputs/*.md
 !outputs/.gitkeep
+!outputs/200_episode_arc.json
+!outputs/episodes_1_to_15.md
+!outputs/run_metrics.json
 
 # Editor
 .vscode/

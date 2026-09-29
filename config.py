@@ -40,6 +40,7 @@ RECONCILER_MODEL = "openai/gpt-oss-20b"
 # same account rather than blocking the whole run until the next day.
 MODEL_FALLBACKS: dict[str, str] = {
     "openai/gpt-oss-20b": "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b": "qwen/qwen3.8-27b",
 }
 
 # --- Story shape -----------------------------------------------------------

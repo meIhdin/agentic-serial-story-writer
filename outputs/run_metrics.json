@@ -1,0 +1,1053 @@
+{
+  "premise": "A delivery rider realizes every address on today's route belongs to someone who died in the same building.",
+  "generated_at": "2026-09-29T11:06:53.362271+00:00",
+  "hitl_interventions": [
+    {
+      "episode": 5,
+      "feedback": "Introduce an aggressive building security guard named Vikram who confiscates the rider's phone and warns him about Floor 4."
+    },
+    {
+      "episode": 10,
+      "feedback": "Kill off security guard Vikram mysteriously; the rider finds his bloody radio in the elevator."
+    }
+  ],
+  "per_episode": [
+    {
+      "episode_num": 1,
+      "title": "The Wrong Delivery",
+      "word_count": 538,
+      "critic_passed": true,
+      "retries_used": 0,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 796,
+          "completion_tokens": 1089,
+          "latency_seconds": 28.068,
+          "cost_usd": 0.000773
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 1750,
+          "completion_tokens": 76,
+          "latency_seconds": 0.586,
+          "cost_usd": 0.000154
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2160,
+          "completion_tokens": 624,
+          "latency_seconds": 1.191,
+          "cost_usd": 0.000349
+        }
+      ]
+    },
+    {
+      "episode_num": 2,
+      "title": "Echoes in the Hall",
+      "word_count": 666,
+      "critic_passed": true,
+      "retries_used": 0,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 1701,
+          "completion_tokens": 1237,
+          "latency_seconds": 7.382,
+          "cost_usd": 0.000997
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 1994,
+          "completion_tokens": 107,
+          "latency_seconds": 1.45,
+          "cost_usd": 0.000182
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2594,
+          "completion_tokens": 668,
+          "latency_seconds": 1.815,
+          "cost_usd": 0.000395
+        }
+      ]
+    },
+    {
+      "episode_num": 3,
+      "title": "Locked Door",
+      "word_count": 534,
+      "critic_passed": true,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2045,
+          "completion_tokens": 1263,
+          "latency_seconds": 25.443,
+          "cost_usd": 0.001065
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2059,
+          "completion_tokens": 111,
+          "latency_seconds": 1.05,
+          "cost_usd": 0.000188
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3082,
+          "completion_tokens": 841,
+          "latency_seconds": 30.863,
+          "cost_usd": 0.000967
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 1767,
+          "completion_tokens": 113,
+          "latency_seconds": 0.613,
+          "cost_usd": 0.000166
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2396,
+          "completion_tokens": 299,
+          "latency_seconds": 1.22,
+          "cost_usd": 0.000269
+        }
+      ]
+    },
+    {
+      "episode_num": 4,
+      "title": "The Ledger",
+      "word_count": 846,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 1731,
+          "completion_tokens": 1585,
+          "latency_seconds": 9.956,
+          "cost_usd": 0.001211
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2447,
+          "completion_tokens": 116,
+          "latency_seconds": 0.556,
+          "cost_usd": 0.000218
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3157,
+          "completion_tokens": 1301,
+          "latency_seconds": 39.503,
+          "cost_usd": 0.001254
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2260,
+          "completion_tokens": 160,
+          "latency_seconds": 0.787,
+          "cost_usd": 0.000218
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2872,
+          "completion_tokens": 819,
+          "latency_seconds": 1.475,
+          "cost_usd": 0.000461
+        }
+      ]
+    },
+    {
+      "episode_num": 5,
+      "title": "Code in the Margins",
+      "word_count": 619,
+      "critic_passed": true,
+      "retries_used": 1,
+      "hitl_intervention": "Introduce an aggressive building security guard named Vikram who confiscates the rider's phone and warns him about Floor 4.",
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2348,
+          "completion_tokens": 1465,
+          "latency_seconds": 23.78,
+          "cost_usd": 0.001231
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2341,
+          "completion_tokens": 111,
+          "latency_seconds": 0.509,
+          "cost_usd": 0.000209
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3581,
+          "completion_tokens": 1279,
+          "latency_seconds": 37.222,
+          "cost_usd": 0.001305
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2274,
+          "completion_tokens": 110,
+          "latency_seconds": 0.501,
+          "cost_usd": 0.000204
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2370,
+          "completion_tokens": 1489,
+          "latency_seconds": 24.735,
+          "cost_usd": 0.001249
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2270,
+          "completion_tokens": 119,
+          "latency_seconds": 1.466,
+          "cost_usd": 0.000206
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3532,
+          "completion_tokens": 1053,
+          "latency_seconds": 35.183,
+          "cost_usd": 0.001162
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2071,
+          "completion_tokens": 103,
+          "latency_seconds": 0.617,
+          "cost_usd": 0.000186
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2712,
+          "completion_tokens": 960,
+          "latency_seconds": 1.6,
+          "cost_usd": 0.000491
+        }
+      ]
+    },
+    {
+      "episode_num": 6,
+      "title": "Signal Interference",
+      "word_count": 715,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2249,
+          "completion_tokens": 1545,
+          "latency_seconds": 21.96,
+          "cost_usd": 0.001264
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2371,
+          "completion_tokens": 148,
+          "latency_seconds": 0.681,
+          "cost_usd": 0.000222
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3403,
+          "completion_tokens": 1321,
+          "latency_seconds": 35.545,
+          "cost_usd": 0.001303
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2291,
+          "completion_tokens": 216,
+          "latency_seconds": 0.803,
+          "cost_usd": 0.000237
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2985,
+          "completion_tokens": 745,
+          "latency_seconds": 2.234,
+          "cost_usd": 0.000447
+        }
+      ]
+    },
+    {
+      "episode_num": 7,
+      "title": "Stairwell Shadows",
+      "word_count": 686,
+      "critic_passed": true,
+      "retries_used": 0,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2332,
+          "completion_tokens": 1463,
+          "latency_seconds": 22.779,
+          "cost_usd": 0.001228
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2198,
+          "completion_tokens": 125,
+          "latency_seconds": 0.634,
+          "cost_usd": 0.000202
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2872,
+          "completion_tokens": 489,
+          "latency_seconds": 1.124,
+          "cost_usd": 0.000362
+        }
+      ]
+    },
+    {
+      "episode_num": 8,
+      "title": "The Fire's Memory",
+      "word_count": 661,
+      "critic_passed": true,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2160,
+          "completion_tokens": 1914,
+          "latency_seconds": 25.473,
+          "cost_usd": 0.001472
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2330,
+          "completion_tokens": 419,
+          "latency_seconds": 0.962,
+          "cost_usd": 0.0003
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3303,
+          "completion_tokens": 2000,
+          "latency_seconds": 35.541,
+          "cost_usd": 0.001695
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2192,
+          "completion_tokens": 99,
+          "latency_seconds": 0.648,
+          "cost_usd": 0.000194
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2770,
+          "completion_tokens": 763,
+          "latency_seconds": 1.359,
+          "cost_usd": 0.000437
+        }
+      ]
+    },
+    {
+      "episode_num": 9,
+      "title": "Basement Door",
+      "word_count": 692,
+      "critic_passed": true,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2167,
+          "completion_tokens": 1727,
+          "latency_seconds": 26.327,
+          "cost_usd": 0.001361
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2481,
+          "completion_tokens": 96,
+          "latency_seconds": 0.646,
+          "cost_usd": 0.000215
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3427,
+          "completion_tokens": 1091,
+          "latency_seconds": 36.884,
+          "cost_usd": 0.001169
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2230,
+          "completion_tokens": 97,
+          "latency_seconds": 1.011,
+          "cost_usd": 0.000196
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2829,
+          "completion_tokens": 505,
+          "latency_seconds": 1.142,
+          "cost_usd": 0.000364
+        }
+      ]
+    },
+    {
+      "episode_num": 10,
+      "title": "Fingerprint Ghost",
+      "word_count": 906,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": "Kill off security guard Vikram mysteriously; the rider finds his bloody radio in the elevator.",
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2177,
+          "completion_tokens": 1566,
+          "latency_seconds": 21.032,
+          "cost_usd": 0.001266
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2569,
+          "completion_tokens": 223,
+          "latency_seconds": 0.775,
+          "cost_usd": 0.00026
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3550,
+          "completion_tokens": 1879,
+          "latency_seconds": 39.143,
+          "cost_usd": 0.00166
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2608,
+          "completion_tokens": 85,
+          "latency_seconds": 1.371,
+          "cost_usd": 0.000221
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2197,
+          "completion_tokens": 1712,
+          "latency_seconds": 22.426,
+          "cost_usd": 0.001357
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2498,
+          "completion_tokens": 263,
+          "latency_seconds": 0.852,
+          "cost_usd": 0.000266
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3530,
+          "completion_tokens": 1635,
+          "latency_seconds": 39.42,
+          "cost_usd": 0.00151
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2495,
+          "completion_tokens": 249,
+          "latency_seconds": 0.513,
+          "cost_usd": 0.000262
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 3065,
+          "completion_tokens": 772,
+          "latency_seconds": 1.293,
+          "cost_usd": 0.000461
+        }
+      ]
+    },
+    {
+      "episode_num": 11,
+      "title": "Looped Warning",
+      "word_count": 1272,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2532,
+          "completion_tokens": 2000,
+          "latency_seconds": 27.184,
+          "cost_usd": 0.00158
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2072,
+          "completion_tokens": 307,
+          "latency_seconds": 1.076,
+          "cost_usd": 0.000247
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3392,
+          "completion_tokens": 2000,
+          "latency_seconds": 40.633,
+          "cost_usd": 0.001709
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2985,
+          "completion_tokens": 299,
+          "latency_seconds": 1.069,
+          "cost_usd": 0.000314
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 3590,
+          "completion_tokens": 868,
+          "latency_seconds": 1.583,
+          "cost_usd": 0.00053
+        }
+      ]
+    },
+    {
+      "episode_num": 12,
+      "title": "Fire's Aftermath",
+      "word_count": 963,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2926,
+          "completion_tokens": 1696,
+          "latency_seconds": 28.275,
+          "cost_usd": 0.001456
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2496,
+          "completion_tokens": 104,
+          "latency_seconds": 0.685,
+          "cost_usd": 0.000218
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 4249,
+          "completion_tokens": 1465,
+          "latency_seconds": 43.878,
+          "cost_usd": 0.001516
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2527,
+          "completion_tokens": 106,
+          "latency_seconds": 0.702,
+          "cost_usd": 0.000221
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 3221,
+          "completion_tokens": 420,
+          "latency_seconds": 1.04,
+          "cost_usd": 0.000368
+        }
+      ]
+    },
+    {
+      "episode_num": 13,
+      "title": "Data Ghosts",
+      "word_count": 771,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2539,
+          "completion_tokens": 1606,
+          "latency_seconds": 24.952,
+          "cost_usd": 0.001344
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2412,
+          "completion_tokens": 136,
+          "latency_seconds": 0.728,
+          "cost_usd": 0.000222
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3737,
+          "completion_tokens": 1359,
+          "latency_seconds": 41.642,
+          "cost_usd": 0.001376
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2381,
+          "completion_tokens": 270,
+          "latency_seconds": 0.839,
+          "cost_usd": 0.00026
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 3029,
+          "completion_tokens": 802,
+          "latency_seconds": 1.381,
+          "cost_usd": 0.000468
+        }
+      ]
+    },
+    {
+      "episode_num": 14,
+      "title": "Timestamp Tension",
+      "word_count": 852,
+      "critic_passed": false,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2452,
+          "completion_tokens": 1760,
+          "latency_seconds": 26.879,
+          "cost_usd": 0.001424
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2470,
+          "completion_tokens": 271,
+          "latency_seconds": 0.517,
+          "cost_usd": 0.000267
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3745,
+          "completion_tokens": 1841,
+          "latency_seconds": 39.533,
+          "cost_usd": 0.001666
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2441,
+          "completion_tokens": 143,
+          "latency_seconds": 0.68,
+          "cost_usd": 0.000226
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 3171,
+          "completion_tokens": 550,
+          "latency_seconds": 1.213,
+          "cost_usd": 0.000403
+        }
+      ]
+    },
+    {
+      "episode_num": 15,
+      "title": "Locked Locker",
+      "word_count": 643,
+      "critic_passed": true,
+      "retries_used": 1,
+      "hitl_intervention": null,
+      "calls": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 2620,
+          "completion_tokens": 1525,
+          "latency_seconds": 20.919,
+          "cost_usd": 0.001308
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2490,
+          "completion_tokens": 120,
+          "latency_seconds": 2.038,
+          "cost_usd": 0.000223
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "prompt_tokens": 3836,
+          "completion_tokens": 1090,
+          "latency_seconds": 34.985,
+          "cost_usd": 0.001229
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 2239,
+          "completion_tokens": 121,
+          "latency_seconds": 0.717,
+          "cost_usd": 0.000204
+        },
+        {
+          "model": "openai/gpt-oss-20b",
+          "prompt_tokens": 3065,
+          "completion_tokens": 630,
+          "latency_seconds": 1.249,
+          "cost_usd": 0.000419
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "prompt_tokens": 234439,
+    "completion_tokens": 84368,
+    "cost_usd": 0.065715,
+    "latency_seconds": 1206.131
+  },
+  "final_story_bible": {
+    "Alex Rivera": {
+      "name": "Alex Rivera",
+      "role": "protagonist",
+      "status": "ALIVE",
+      "last_known_location": "Basement",
+      "known_secrets": [
+        "Ledger reveals fire incidents",
+        "Hidden cryptographic talent",
+        "Lost sister in fire",
+        "Must evade Whisper and corporate security"
+      ],
+      "relationships": {
+        "Mara Liu": "friend",
+        "Elias Grant": "mentor",
+        "Jonah Hale": "acquaintance",
+        "Cora Vance": "antagonist",
+        "Vikram": "adversary"
+      }
+    },
+    "Mara Liu": {
+      "name": "Mara Liu",
+      "role": "ally",
+      "status": "ALIVE",
+      "last_known_location": "Basement",
+      "known_secrets": [
+        "Works freelance for data broker",
+        "Intercepts Whisper transmissions"
+      ],
+      "relationships": {
+        "Alex Rivera": "friend",
+        "Elias Grant": "colleague"
+      }
+    },
+    "Elias Grant": {
+      "name": "Elias Grant",
+      "role": "mentor",
+      "status": "ALIVE",
+      "last_known_location": "Stairwell",
+      "known_secrets": [
+        "Knows building's dark history",
+        "Guides Alex on ledger"
+      ],
+      "relationships": {
+        "Mara Liu": "colleague",
+        "Jonah Hale": "former partner"
+      }
+    },
+    "Detective Jonah Hale": {
+      "name": "Detective Jonah Hale",
+      "role": "antagonist",
+      "status": "ALIVE",
+      "last_known_location": "Lobby",
+      "known_secrets": [
+        "Covering up a corporate scandal"
+      ],
+      "relationships": {
+        "Alex Rivera": "acquaintance",
+        "Elias Grant": "former partner"
+      }
+    },
+    "The Whisper": {
+      "name": "The Whisper",
+      "role": "mysterious entity",
+      "status": "MISSING",
+      "last_known_location": "Unknown",
+      "known_secrets": [
+        "Communicates via broken radios",
+        "Leaves cryptic audio clues at dead addresses"
+      ],
+      "relationships": {}
+    },
+    "Cora Vance": {
+      "name": "Cora Vance",
+      "role": "antagonist",
+      "status": "ALIVE",
+      "last_known_location": "Basement stairwell",
+      "known_secrets": [
+        "Leads digitization project tied to fire",
+        "Ally of Jonah Hale"
+      ],
+      "relationships": {
+        "Jonah Hale": "ally"
+      }
+    },
+    "Detective Hale": {
+      "name": "Detective Hale",
+      "role": "antagonist",
+      "status": "ALIVE",
+      "last_known_location": "shop front",
+      "known_secrets": [],
+      "relationships": {
+        "Mara Liu": "unknown"
+      }
+    },
+    "Jonah Hale": {
+      "name": "Jonah Hale",
+      "role": "antagonist",
+      "status": "ALIVE",
+      "last_known_location": "Lobby",
+      "known_secrets": [
+        "Covering up a corporate scandal",
+        "Investigates Alex's deliveries"
+      ],
+      "relationships": {
+        "Alex Rivera": "acquaintance",
+        "Elias Grant": "former partner"
+      }
+    },
+    "Vikram": {
+      "name": "Vikram",
+      "role": "antagonist",
+      "status": "DEAD",
+      "last_known_location": "Basement elevator shaft",
+      "known_secrets": [],
+      "relationships": {
+        "Alex Rivera": "adversary"
+      }
+    }
+  },
+  "final_plot_threads": [
+    {
+      "id": "T1",
+      "description": "All delivery addresses belong to people who died in the same apartment building.",
+      "status": "OPEN",
+      "introduced_ep": 1,
+      "resolved_ep": null
+    },
+    {
+      "id": "T2",
+      "description": "Alex's hidden cryptographic skills may decode the pattern behind the addresses.",
+      "status": "OPEN",
+      "introduced_ep": 5,
+      "resolved_ep": null
+    },
+    {
+      "id": "T3",
+      "description": "The building's past fire that claimed many lives is linked to current events.",
+      "status": "OPEN",
+      "introduced_ep": 12,
+      "resolved_ep": null
+    },
+    {
+      "id": "T4",
+      "description": "Detective Hale's investigation into a corporate cover\u2011up intersects with Alex's deliveries.",
+      "status": "OPEN",
+      "introduced_ep": 20,
+      "resolved_ep": null
+    },
+    {
+      "id": "T5",
+      "description": "The Whisper is leaving cryptic audio clues at each dead address.",
+      "status": "OPEN",
+      "introduced_ep": 27,
+      "resolved_ep": null
+    },
+    {
+      "id": "T6",
+      "description": "Alex receives a direct warning \"YOU ARE NEXT\" and must flee the building before the Whisper or corporate security catch him.",
+      "status": "OPEN",
+      "introduced_ep": 4,
+      "resolved_ep": null
+    },
+    {
+      "id": "T7",
+      "description": "Vikram, security officer for Aldercrest, confronts Alex and attempts to confiscate the ledger, escalating corporate security threat.",
+      "status": "RESOLVED",
+      "introduced_ep": 5,
+      "resolved_ep": null
+    },
+    {
+      "id": "T8",
+      "description": "The ledger\u2019s margin numbers decode to the codename \"ANGELIST,\" hinting at a hidden project or individual linked to the fire.",
+      "status": "OPEN",
+      "introduced_ep": 5,
+      "resolved_ep": null
+    },
+    {
+      "id": "T9",
+      "description": "The Whisper reveals the identity of Angelist, a hidden project or individual linked to the fire, through a chilling greeting in the basement.",
+      "status": "RESOLVED",
+      "introduced_ep": 10,
+      "resolved_ep": null
+    },
+    {
+      "id": "T10",
+      "description": "Alex discovers the Angelist backup drive in the basement, triggering a dark oily spill and a cryptic message that may reveal the Whisper\u2019s true purpose.",
+      "status": "OPEN",
+      "introduced_ep": 12,
+      "resolved_ep": null
+    },
+    {
+      "id": "T11",
+      "description": "The Whisper logs a delivery that never occurred, suggesting predictive or preemptive action.",
+      "status": "OPEN",
+      "introduced_ep": 13,
+      "resolved_ep": null
+    },
+    {
+      "id": "T12",
+      "description": "The Whisper activates a hidden protocol within the locked locker, initiating an unknown command that may trigger a system-wide event.",
+      "status": "OPEN",
+      "introduced_ep": 14,
+      "resolved_ep": null
+    },
+    {
+      "id": "T12",
+      "description": "The Whisper activates a hidden protocol within the locked locker, initiating an unknown command that may trigger a system-wide event.",
+      "status": "RESOLVED",
+      "introduced_ep": 14,
+      "resolved_ep": 15
+    },
+    {
+      "id": "T13",
+      "description": "The Whisper issues a command word \"Now\" that seals the locker and initiates a mysterious protocol, setting the stage for a system-wide event.",
+      "status": "OPEN",
+      "introduced_ep": 15,
+      "resolved_ep": null
+    }
+  ],
+  "patch_episodes_13_to_15": {
+    "patch_description": "Resumed regenerating episodes 13-15 after the openai/gpt-oss-20b daily token cap (TPD) was hit mid-run. Critic/Reconciler calls automatically failed over to the qwen/qwen3.8-27b fallback model (config.MODEL_FALLBACKS).",
+    "generated_at": "2026-09-29T12:49:58.883514+00:00",
+    "per_episode": [
+      {
+        "episode_num": 13,
+        "title": "Data Ghosts",
+        "word_count": 605,
+        "critic_passed": true,
+        "repetition_violations": [],
+        "retries_used": 1,
+        "calls": [
+          {
+            "model": "openai/gpt-oss-120b",
+            "prompt_tokens": 2411,
+            "completion_tokens": 2000,
+            "latency_seconds": 4.856,
+            "cost_usd": 0.001562
+          },
+          {
+            "model": "openai/gpt-oss-20b",
+            "prompt_tokens": 2967,
+            "completion_tokens": 205,
+            "latency_seconds": 1.108,
+            "cost_usd": 0.000284
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 3108,
+            "completion_tokens": 866,
+            "latency_seconds": 2.678,
+            "cost_usd": 0.0
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 3370,
+            "completion_tokens": 70,
+            "latency_seconds": 16.763,
+            "cost_usd": 0.0
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 2773,
+            "completion_tokens": 574,
+            "latency_seconds": 4.52,
+            "cost_usd": 0.0
+          }
+        ]
+      },
+      {
+        "episode_num": 14,
+        "title": "Timestamp Tension",
+        "word_count": 601,
+        "critic_passed": true,
+        "repetition_violations": [],
+        "retries_used": 0,
+        "calls": [
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 2204,
+            "completion_tokens": 869,
+            "latency_seconds": 52.086,
+            "cost_usd": 0.0
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 3171,
+            "completion_tokens": 70,
+            "latency_seconds": 47.707,
+            "cost_usd": 0.0
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 2803,
+            "completion_tokens": 706,
+            "latency_seconds": 9.093,
+            "cost_usd": 0.0
+          }
+        ]
+      },
+      {
+        "episode_num": 15,
+        "title": "Locked Locker",
+        "word_count": 518,
+        "critic_passed": true,
+        "repetition_violations": [],
+        "retries_used": 0,
+        "calls": [
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 2358,
+            "completion_tokens": 690,
+            "latency_seconds": 41.734,
+            "cost_usd": 0.0
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 3065,
+            "completion_tokens": 70,
+            "latency_seconds": 20.578,
+            "cost_usd": 0.0
+          },
+          {
+            "model": "qwen/qwen3.8-27b",
+            "prompt_tokens": 2774,
+            "completion_tokens": 772,
+            "latency_seconds": 5.869,
+            "cost_usd": 0.0
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "prompt_tokens": 31004,
+      "completion_tokens": 6892,
+      "cost_usd": 0.001846,
+      "latency_seconds": 206.992
+    }
+  },
+  "patch_notes": [
+    "Episode 12 was regenerated and fixed (verified clean, no repetition) but its individual call stats were lost when the process crashed on the openai/gpt-oss-20b daily token cap immediately after Episode 12 completed; not fabricated here."
+  ]
+}
