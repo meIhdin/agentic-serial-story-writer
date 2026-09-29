@@ -124,3 +124,46 @@ class StoryState(BaseModel):
             if beat.episode_num == episode_num:
                 return beat
         return None
+
+
+# --- LLM structured-output contracts ---------------------------------------
+# These are what the Planner/Critic/Reconciler nodes ask the LLM to return
+# as JSON; kept separate from the persisted state models above.
+
+
+class ArcPlanResponse(BaseModel):
+    """Planner node output: the full macro arc plus the starting cast/threads."""
+
+    opening_characters: list[Character] = Field(default_factory=list)
+    opening_threads: list[PlotThread] = Field(default_factory=list)
+    beats: list[ArcBeat] = Field(default_factory=list)
+
+
+class CriticVerdict(BaseModel):
+    """Critic node output: automated inconsistency/quality gate before a
+    human ever sees the draft."""
+
+    passed: bool
+    word_count_ok: bool
+    hook_ok: bool
+    dead_character_violations: list[str] = Field(default_factory=list)
+    contradiction_notes: list[str] = Field(default_factory=list)
+    other_issues: list[str] = Field(default_factory=list)
+    feedback: str = Field(
+        default="", description="Actionable rewrite feedback if passed=False"
+    )
+
+
+class ReconcilerOutput(BaseModel):
+    """Reconciler node output: state deltas extracted from the approved
+    episode, plus the compressed rolling summary update."""
+
+    character_updates: list[Character] = Field(default_factory=list)
+    new_threads: list[PlotThread] = Field(default_factory=list)
+    resolved_thread_ids: list[str] = Field(default_factory=list)
+    episode_summary: str = Field(
+        description="1-3 sentence summary of this single episode"
+    )
+    updated_rolling_summary: str = Field(
+        description="<=250 word compressed summary spanning the rolling window"
+    )
