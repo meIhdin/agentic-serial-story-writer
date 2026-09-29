@@ -523,26 +523,7 @@ Alex felt the floor tremble beneath his boots. A thin filament of steam hissed f
 
 “Who’s there?” Alex demanded, his voice cracking.
 
-A metallic click answered, and the darkness beyond the sealed door began to pulse, as if something massive was preparing to break through.The hum of the server racks rose like a low tide, the cyan light seeping into the concrete corridor and painting Alex’s face in a ghostly glow. “Welcome, Angelist,” the voice had bellowed moments before, and the hidden door behind the racks had begun to slide open, revealing a narrow passage lined with humming machines. Alex pressed the ledger tighter to his chest, the cracked leather warm against his skin.
-
-A sudden clang reverberated from the stairwell above. The metal grate at the top of the shaft groaned as a hulking figure forced his way through. The badge on his chest caught the sputtering emergency bulb—VIKRAM, the building’s security enforcer. He vaulted into the aisle, boots thudding against the steel grating, and snatched the bike‑mounted phone from Alex’s strap.
-
-“Hands where I can see ’em,” Vikram snarled, his grip iron‑cold. “Floor 4’s a death trap. You’re not taking that junk up with you.” He shoved the device into his pocket, eyes flicking to the ledger. “Drop the book, kid, or I’ll make sure you never get out.”
-
-Alex’s throat tightened. “I can’t. It’s the only thing that can—”
-
-“—stop the Whisper? The corporation?” Vikram barked, swinging a heavy wrench toward the wall. The metal rang hollow. “Now move.”
-
-The guard’s bulk shoved Alex backward toward the elevator doors at the far end of the room. The doors shuddered, then slammed shut with a grinding clank, teeth grinding into place. The hidden server door creaked wider, a thin sliver of cold air spilling out.
-
-Inside the elevator, the cramped space smelled of rust and stale sweat. The floor vibrated with the server hum, a thin red line pulsing on the control panel. When the doors opened a heartbeat later, Vikram’s uniform lay crumpled against the far wall, the crimson stain spreading like fresh ink across his chest. A gash in his temple oozed dark blood, slick on the concrete.
-
-Alex dropped to his knees, hands trembling as they brushed the dead guard’s radio. The metal casing was slick, the antenna bent at an odd angle. He lifted it; static crackled, then a garbled phrase burst through: “—they think they can hide—” The same words the Whisper had whispered seconds earlier, now looping from a dead man’s equipment.
-
-The recorder perched on a crate at the far wall spun faster, the tape hissing like a wounded snake. Alex slipped the radio into his jacket, the weight of it a cold promise. The server door yawned wider, revealing a passage that led up toward the building’s main lobby. The concrete walls were blackened by soot, the lingering scent of burnt resin clinging to the air like a memory.
-
-He moved quickly, the ledger’s pages fluttering against his palm, and emerged onto a stairwell that spiraled toward the ground floor. Flickering fluorescent tubes sputtered in a
-
+A metallic click answered, and the darkness beyond the sealed door began to pulse, as if something massive was preparing to break through.
 
 
 ## Episode 12: Fire's Aftermath
