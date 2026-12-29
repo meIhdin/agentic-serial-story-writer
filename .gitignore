@@ -24,5 +24,10 @@ outputs/*.md
 !outputs/run_metrics.json
 !outputs/story_state.json
 
+# Local SQLite databases (V2)
+*.db
+*.db-wal
+*.db-shm
+
 # Editor
 .vscode/
