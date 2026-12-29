@@ -72,8 +72,8 @@ What is carried over unchanged because it worked: the 5-tier layered memory, the
 
 ### Honest V2 trade-offs
 
-- **Local models are weaker.** `qwen2.5:14b`-class models will likely write worse prose and follow JSON schemas less reliably than `gpt-oss-120b`. PydanticAI's validation-and-retry mitigates schema errors but not quality. Expect more Critic/guard retries, not fewer, until prompts are retuned.
-- **Throughput depends on the user's hardware.** Removing the TPD cap trades it for GPU/RAM limits; on a laptop a 14B model may be *slower* per episode than Groq was (V1: ~64 s/episode). Unmeasured for V2.
+- **Local models are weaker.** The 16 GB-friendly defaults (`qwen2.5:7b` for Planner/Writer, `qwen2.5:3b` for Critic/Reconciler/Summarizer) will likely write worse prose and follow JSON schemas less reliably than `gpt-oss-120b`/`20b`; a 3B Critic in particular will miss subtle contradictions. PydanticAI's validation-and-retry mitigates schema errors but not quality. Expect more guard/Critic retries, not fewer, until prompts are retuned.
+- **Throughput depends on the user's hardware.** Removing the TPD cap trades it for GPU/RAM limits; on a laptop a 7B model may be *slower* per episode than Groq was (V1: ~64 s/episode). Unmeasured for V2.
 - **We now own the orchestration.** Dropping LangGraph means hand-written retry, resume, and persistence logic. It's simpler to read and test, but there's no free checkpointing or graph visualisation.
 - **The guard only catches what's measurable.** It fixes length, hook, and repetition cheaply; it does nothing for subtle plot contradictions, which still rely on a (weaker, local) LLM Critic.
 - **Expiry heuristics can be wrong.** An auto-expired directive that wasn't really satisfied silently stops steering; mitigation is to show expiries in the UI and allow one-click reinstatement.

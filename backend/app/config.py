@@ -11,11 +11,12 @@ class Settings(BaseSettings):
 
     ollama_base_url: str = "http://localhost:11434"
 
-    planner_model: str = "qwen2.5:14b"
-    writer_model: str = "qwen2.5:14b"
-    critic_model: str = "qwen2.5:7b"
-    reconciler_model: str = "qwen2.5:7b"
-    summarizer_model: str = "qwen2.5:7b"
+    # Sized for 16 GB RAM machines.
+    planner_model: str = "qwen2.5:7b"
+    writer_model: str = "qwen2.5:7b"
+    critic_model: str = "qwen2.5:3b"
+    reconciler_model: str = "qwen2.5:3b"
+    summarizer_model: str = "qwen2.5:3b"
 
     database_url: str = "sqlite:///./story_writer.db"
     otel_exporter_otlp_endpoint: str = "http://localhost:4318"

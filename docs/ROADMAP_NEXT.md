@@ -84,7 +84,7 @@ Companion to [VERSION_EVOLUTION.md](VERSION_EVOLUTION.md). Priorities: **P0** = 
 - **Python:** FastAPI, Uvicorn, Pydantic v2, pydantic-settings, PydanticAI (`pydantic-ai-slim[openai]`), SQLAlchemy 2, Alembic, OpenTelemetry API/SDK/OTLP-HTTP exporter + FastAPI/SQLAlchemy instrumentation, pytest, pytest-asyncio (see [backend/requirements.txt](../backend/requirements.txt)).
 - **Frontend (planned):** React + a bundler (Vite), typed API client generated from FastAPI's OpenAPI schema.
 - **V3 additions:** PostgreSQL + `psycopg`, Redis, ARQ, `pgvector`, Locust, an auth library.
-- **Risks:** PydanticAI API churn (pin + isolate in `agents/`); Ollama model availability/licences; hardware requirements for 14B-class models.
+- **Risks:** PydanticAI API churn (pin + isolate in `agents/`); Ollama model availability/licences; hardware requirements for 7B/3B models (16 GB RAM baseline).
 
 ## 8. Priorities & suggested order
 
