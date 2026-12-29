@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.orm.exc import StaleDataError
@@ -18,10 +16,9 @@ from app.db.repositories import (
     DirectiveRepository,
     EpisodeRepository,
     InvalidTransitionError,
-    StoryRepository,
     WorkflowRepository,
 )
-from app.db.session import make_engine, make_session_factory, session_scope
+from app.db.session import session_scope
 from app.schemas import (
     ApprovalCreate,
     ArcDecisionRequest,
@@ -30,37 +27,10 @@ from app.schemas import (
     EpisodeCreate,
     EpisodeStatus,
     PlotThreadCreate,
-    StoryCreate,
     WorkflowExecutionCreate,
     WorkflowState,
 )
 from app.schemas.enums import ApprovalDecision, WorkflowKind
-
-BACKEND_DIR = Path(__file__).resolve().parents[1]
-
-
-@pytest.fixture
-def engine(tmp_path):
-    url = f"sqlite:///{tmp_path / 'test.db'}"
-    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
-    cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
-    cfg.set_main_option("sqlalchemy.url", url)
-    command.upgrade(cfg, "head")
-    eng = make_engine(url)
-    yield eng
-    eng.dispose()
-
-
-@pytest.fixture
-def factory(engine):
-    return make_session_factory(engine)
-
-
-@pytest.fixture
-def story_id(factory):
-    with session_scope(factory) as s:
-        return StoryRepository(s).create(StoryCreate(premise="p")).id
-
 
 def _episode(num: int = 1, status: EpisodeStatus = EpisodeStatus.DRAFT) -> EpisodeCreate:
     return EpisodeCreate(episode_num=num, title=f"Ep {num}", content="one two three", status=status)

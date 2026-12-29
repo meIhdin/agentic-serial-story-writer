@@ -1,6 +1,6 @@
 # Version Evolution: V1 → V2
 
-> **Status note.** V1 is built and measured (branch `v1-legacy`, tagged data in `outputs/`). V2 is the target design on `v2-dev`; at the time of writing only the modular-monolith skeleton under `backend/` exists. Everything in the V2 sections is a **design commitment, not a measured result** — measurements for V2 will replace the "expected" statements once the evals in `backend/app/evals/` exist.
+> **Status note.** V1 is built and measured (branch `v1-legacy`, evidence data in `outputs/`). On `v2-dev` the backend core is implemented and tested with mocked LLMs (schemas, SQLite/Alembic layer, Ollama agents, guard, state machine, services); the API routes, React UI, OpenTelemetry wiring, Docker and CI are not built yet. **No V2 end-to-end run against real Ollama models has been measured yet**, so V2 quality/latency claims below remain design commitments, not results.
 
 ---
 
@@ -58,17 +58,17 @@ A CLI that plans and writes a 200-episode serial story from a one-line premise, 
 | V1 problem | V2 answer | Where it lives |
 |---|---|---|
 | LangGraph used for a single loop; opaque state | **PydanticAI agents + an explicit Python state machine** (`PLAN → WRITE → GUARD → CRITIC → RECONCILE → AWAIT_HUMAN`). Transitions, retry budgets, and resume points are plain, unit-testable code. | `backend/app/orchestrator/`, `backend/app/agents/` |
-| JSON file, no history, non-atomic | **SQLite (WAL mode) + SQLAlchemy 2.0** with Alembic migrations. Stories, episodes, directives, runs, and LLM calls are rows. Existing `outputs/story_state.json` is imported by a one-time migration. | `backend/app/db/` |
+| JSON file, no history, non-atomic | **SQLite (WAL mode) + SQLAlchemy 2.0** with Alembic migrations. Stories, episodes, directives, runs, and LLM calls are rows. Existing V1 state (`backend/seed/v1_story_state.json`, moved from `outputs/story_state.json`) is imported by a one-time, idempotent migration. | `backend/app/db/` |
 | Groq 200k TPD cap, API dependency | **Ollama local models**, per-agent model env vars (`PLANNER_MODEL`, `WRITER_MODEL`, `CRITIC_MODEL`, …). No daily token cap; swap models per agent without code changes. | `backend/app/config.py`, `.env.example` |
 | CLI-only | **FastAPI** backend + **React** SaaS-style UI (arc approval, episode review, directive management, DIRTY queue). The CLI's gates become API endpoints. | `backend/app/api/`, `frontend/` (planned) |
 | No visibility into where time/tokens go | **OpenTelemetry → Jaeger**: one trace per episode, a span per agent call and per guard check, with model, tokens, retries, and word count as attributes. | `backend/app/observability/` |
-| 963-word drift; 7/15 critic failures | **Deterministic pre-critic guard**: word count, cliffhanger presence, dead-character mentions, and verbatim N-1 overlap are checked in pure Python *before* any Critic LLM call. Failures go straight back to the Writer with exact, measured feedback (e.g. "963 words, cut ≥263"). The LLM Critic only judges what code cannot (contradictions, tone). | `backend/app/orchestrator/guard.py` (planned) |
-| Non-expiring directives | **Auto-expiring directives**: each directive carries an expiry condition (target character status/thread state change, or max N episodes). The Reconciler marks it `SATISFIED` when its postcondition is observed in state; satisfied directives leave Tier 5 automatically. | `backend/app/services/directives.py` (planned) |
+| 963-word drift; 7/15 critic failures | **Deterministic pre-critic guard**: exact word count, dead/missing-character acting, and n-gram/similarity repetition vs. episode N-1 are checked in pure Python *before* any Critic LLM call. Failures go straight back to the Writer with exact, measured feedback (e.g. "963 words, cut ≥263"). The LLM Critic only judges what code cannot (cliffhanger quality, contradictions). Thresholds were calibrated on V1's real episodes. | `backend/app/evals/guards.py` |
+| Non-expiring directives | **Auto-expiring directives**: directives have a lifecycle `ACTIVE → FULFILLED | EXPIRED`. The Reconciler reports `fulfilled_directive_ids` (validated against real ids) after each approved episode, and directives with `expires_after_ep` expire automatically; neither stays in Tier 5. | `backend/app/agents/reconciler.py`, `backend/app/services/reconciliation.py` |
 | Dirty edits never reconciled | A retroactive edit enqueues a **reconcile-from-N job**: bible, threads, and rolling summary are rebuilt from the edited episode forward; downstream episodes stay `DIRTY` until the human re-approves or regenerates them, with the reason recorded. | `backend/app/services/`, `backend/app/orchestrator/` |
 | Regressions caught by hand | **Pytest + evals**: unit tests for guard/state machine/expiry; replayable evals over the V1 15-episode fixture (e.g. "no episode > 700 words after guard", "Ep 12 repetition is flagged"). | `backend/tests/`, `backend/app/evals/` |
 | "Works on my machine" | **Docker Compose** (backend, frontend, Ollama, Jaeger) + **CI** (lint, pytest, evals on fixtures) | repo root (planned) |
 
-What is carried over unchanged because it worked: the 5-tier layered memory, the two HITL gates, directive-as-steering semantics, bounded retry-then-escalate, and the V1 data (`outputs/story_state.json`, `200_episode_arc.json`, `episodes_1_to_15.md`, `run_metrics.json`) as the migration source and eval fixture.
+What is carried over unchanged because it worked: the 5-tier layered memory, the two HITL gates, directive-as-steering semantics, bounded retry-then-escalate, and the V1 data (`backend/seed/v1_story_state.json`, `outputs/200_episode_arc.json`, `outputs/episodes_1_to_15.md`, `outputs/run_metrics.json`) as the migration source and eval fixture.
 
 ### Honest V2 trade-offs
 

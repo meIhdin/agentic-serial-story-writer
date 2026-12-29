@@ -11,7 +11,7 @@ Companion to [VERSION_EVOLUTION.md](VERSION_EVOLUTION.md). Priorities: **P0** = 
 | Modular monolith under `backend/app/` (`api`, `services`, `orchestrator`, `agents`, `db`, `schemas`, `evals`, `observability`) | P0 |
 | PydanticAI agents (Planner, Writer, Critic, Reconciler, Summarizer) on Ollama, per-agent model env vars | P0 |
 | Explicit Python state machine with bounded retries and resumable steps | P0 |
-| SQLite (WAL) + SQLAlchemy 2.0 + Alembic; one-time import of V1 `outputs/story_state.json` | P0 |
+| SQLite (WAL) + SQLAlchemy 2.0 + Alembic; one-time import of V1 `backend/seed/v1_story_state.json` | P0 |
 | Deterministic pre-critic guard (word count, cliffhanger, dead characters, N-1 overlap) | P0 |
 | Auto-expiring directives | P0 |
 | Reconcile-from-N after retroactive edits | P0 |
@@ -35,11 +35,11 @@ Companion to [VERSION_EVOLUTION.md](VERSION_EVOLUTION.md). Priorities: **P0** = 
 
 ## 3. Tech debt
 
-- V1 modules (`config.py`, `engine.py`, `main.py`, `models.py`, `prompts.py`) and the root `requirements.txt` still sit at repo root for migration reference and still depend on LangGraph/Groq/`rich`. Remove or move to `legacy/` once the migration and evals pass.
-- Root `DECISIONS.md` and `README.md` describe V1; rewrite for V2 (README quickstart for Docker/Ollama).
+- V1 modules were removed from this branch once ported (still available on the `v1-legacy` branch). V1's root `.env` (Groq key) and `.venv` are local, gitignored leftovers that can be deleted.
+- The root `README.md` was rewritten for V2; `DECISIONS.md` was removed — its content is summarised in [VERSION_EVOLUTION.md](VERSION_EVOLUTION.md) and remains on `v1-legacy`.
 - V1 plot-thread data contains duplicate/inconsistent entries (e.g. duplicate `T12`, `RESOLVED` threads with `resolved_ep: null`, duplicate `Detective Hale`/`Jonah Hale` characters); the migration needs a cleaning pass.
 - V1 saved episodes 4, 6, 10, 11, 12 exceed the 700-word cap; decide whether to trim them or tag as known-bad fixtures for evals.
-- `outputs/*.json` tracked by exception in `.gitignore`; V2 fixtures should move to `backend/tests/fixtures/`.
+- `outputs/*.json` is tracked by exception in `.gitignore` for the V1 evidence files (`run_metrics.json`, `200_episode_arc.json`); V2 fixtures should live in `backend/tests/fixtures/` (the V1 story state is already at `backend/seed/v1_story_state.json`).
 - Prompts are ported from V1 verbatim and tuned for 120b-class models; need retuning per local model.
 - `pydantic-ai-slim` is pinned with a lower bound only; pin exact versions after the first green CI run.
 
