@@ -5,6 +5,8 @@ Plans and writes a 200-episode serial from a one-line premise with human approva
 - Why V2 exists and what V1 measured: [docs/VERSION_EVOLUTION.md](docs/VERSION_EVOLUTION.md)
 - What's next: [docs/ROADMAP_NEXT.md](docs/ROADMAP_NEXT.md)
 - The V1 implementation (LangGraph + Groq CLI) lives on the `v1-legacy` branch.
+- System architecture & diagrams (V1 -> V2 -> V3/V4): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Deterministic evaluation report: [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md)
 
 ## Quick start
 
