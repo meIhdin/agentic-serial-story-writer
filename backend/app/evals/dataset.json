@@ -1,0 +1,142 @@
+{
+  "version": "1.0",
+  "description": "Deterministic regression dataset for Serial Story Writer V2 (guard + directive expiry).",
+  "cases": [
+    {
+      "id": "pass_normal_ep1",
+      "category": "normal_pass",
+      "description": "Valid 450-word opening episode with no N-1 text and alive characters.",
+      "word_count_target": 450,
+      "previous_word_count": 0,
+      "repeat_tail_words": 0,
+      "characters": [
+        {"name": "Alex Rivera", "role": "protagonist", "status": "ALIVE"}
+      ],
+      "expected_passed": true,
+      "expected_issue_codes": []
+    },
+    {
+      "id": "pass_normal_ep2_with_dead_reference",
+      "category": "normal_pass",
+      "description": "Valid 500-word episode referencing a DEAD character's radio (possessive, not acting).",
+      "word_count_target": 500,
+      "previous_word_count": 450,
+      "repeat_tail_words": 0,
+      "extra_sentences": ["Alex found Vikram's radio in the elevator."],
+      "characters": [
+        {"name": "Alex Rivera", "role": "protagonist", "status": "ALIVE"},
+        {"name": "Vikram", "role": "guard", "status": "DEAD"}
+      ],
+      "expected_passed": true,
+      "expected_issue_codes": []
+    },
+    {
+      "id": "fail_word_count_too_short",
+      "category": "word_count",
+      "description": "Draft under 400 words must fail WORD_COUNT.",
+      "word_count_target": 180,
+      "previous_word_count": 0,
+      "repeat_tail_words": 0,
+      "characters": [],
+      "expected_passed": false,
+      "expected_issue_codes": ["WORD_COUNT"]
+    },
+    {
+      "id": "fail_word_count_too_long",
+      "category": "word_count",
+      "description": "Draft over 700 words (V1 963-word drift regression) must fail WORD_COUNT.",
+      "word_count_target": 850,
+      "previous_word_count": 0,
+      "repeat_tail_words": 0,
+      "characters": [],
+      "expected_passed": false,
+      "expected_issue_codes": ["WORD_COUNT"]
+    },
+    {
+      "id": "fail_dead_character_acting",
+      "category": "dead_character",
+      "description": "DEAD character speaking/acting in present scene must fail DEAD_CHARACTER_ACTING.",
+      "word_count_target": 450,
+      "previous_word_count": 450,
+      "repeat_tail_words": 0,
+      "extra_sentences": ["Vikram snarled at Alex and grabbed the ledger."],
+      "characters": [
+        {"name": "Alex Rivera", "role": "protagonist", "status": "ALIVE"},
+        {"name": "Vikram", "role": "guard", "status": "DEAD"}
+      ],
+      "expected_passed": false,
+      "expected_issue_codes": ["DEAD_CHARACTER_ACTING"]
+    },
+    {
+      "id": "fail_missing_character_present",
+      "category": "missing_character",
+      "description": "MISSING character acting on stage must fail MISSING_CHARACTER_PRESENT.",
+      "word_count_target": 450,
+      "previous_word_count": 450,
+      "repeat_tail_words": 0,
+      "extra_sentences": ["The Whisper stepped from the stairwell and whispered."],
+      "characters": [
+        {"name": "Alex Rivera", "role": "protagonist", "status": "ALIVE"},
+        {"name": "The Whisper", "role": "entity", "status": "MISSING"}
+      ],
+      "expected_passed": false,
+      "expected_issue_codes": ["MISSING_CHARACTER_PRESENT"]
+    },
+    {
+      "id": "pass_dead_character_memory_framing",
+      "category": "dead_character",
+      "description": "DEAD character framed explicitly as a memory must pass.",
+      "word_count_target": 450,
+      "previous_word_count": 450,
+      "repeat_tail_words": 0,
+      "extra_sentences": ["Alex remembered how Vikram had warned him about Floor Four."],
+      "characters": [
+        {"name": "Vikram", "role": "guard", "status": "DEAD"}
+      ],
+      "expected_passed": true,
+      "expected_issue_codes": []
+    },
+    {
+      "id": "fail_repetition_verbatim_n_minus_1",
+      "category": "repetition",
+      "description": "Draft re-narrating a 25-word passage from Episode N-1 (V1 Ep 12 regression) must fail REPETITION.",
+      "word_count_target": 460,
+      "previous_word_count": 460,
+      "repeat_tail_words": 25,
+      "characters": [],
+      "expected_passed": false,
+      "expected_issue_codes": ["REPETITION"]
+    },
+    {
+      "id": "fail_combined_length_and_repetition",
+      "category": "combined",
+      "description": "Over-length draft that also repeats Episode N-1 must report both WORD_COUNT and REPETITION.",
+      "word_count_target": 760,
+      "previous_word_count": 460,
+      "repeat_tail_words": 22,
+      "characters": [],
+      "expected_passed": false,
+      "expected_issue_codes": ["WORD_COUNT", "REPETITION"]
+    },
+    {
+      "id": "directive_fulfilled_auto_expires",
+      "category": "directive_expiry",
+      "description": "Directive listed in ReconcilerOutput.fulfilled_directive_ids moves ACTIVE -> FULFILLED.",
+      "episode_num": 10,
+      "directive_text": "Kill off Vikram mysteriously",
+      "expires_after_ep": null,
+      "reconciler_fulfilled": true,
+      "expected_directive_status": "FULFILLED"
+    },
+    {
+      "id": "directive_ttl_auto_expires",
+      "category": "directive_expiry",
+      "description": "Directive with expires_after_ep <= approved_ep moves ACTIVE -> EXPIRED.",
+      "episode_num": 5,
+      "directive_text": "Keep the pacing tense",
+      "expires_after_ep": 5,
+      "reconciler_fulfilled": false,
+      "expected_directive_status": "EXPIRED"
+    }
+  ]
+}
