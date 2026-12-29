@@ -3,7 +3,7 @@ what repositories return (built from ORM rows, so services never see ORM)."""
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -222,6 +222,7 @@ class ApprovalHistory(_Read):
     id: int
     story_id: str
     episode_id: int | None
+    episode_num: int | None
     workflow_id: str | None
     decision: ApprovalDecision
     feedback: str
@@ -246,12 +247,15 @@ class EvaluationCreate(BaseModel):
     attempt: int = Field(default=0, ge=0)
     issues: list[EvaluationIssue] = Field(default_factory=list)
     workflow_id: str | None = None
+    draft_id: int | None = None
 
 
 class EvaluationResult(_Read):
     id: int
     story_id: str
-    episode_id: int
+    episode_num: int
+    episode_id: int | None
+    draft_id: int | None
     workflow_id: str | None
     evaluator: EvaluatorKind
     passed: bool
@@ -259,6 +263,29 @@ class EvaluationResult(_Read):
     score: float | None
     attempt: int
     issues: list[EvaluationIssue]
+    created_at: datetime
+
+
+class EpisodeDraftCreate(BaseModel):
+    workflow_id: str
+    episode_num: int = Field(ge=1)
+    title: str
+    content: str = Field(min_length=1)
+    cliffhanger: str = ""
+    source: Literal["LLM", "HUMAN"] = "LLM"
+
+
+class EpisodeDraft(_Read):
+    id: int
+    story_id: str
+    workflow_id: str
+    episode_num: int
+    attempt: int
+    title: str
+    content: str
+    word_count: int
+    cliffhanger: str
+    source: str
     created_at: datetime
 
 

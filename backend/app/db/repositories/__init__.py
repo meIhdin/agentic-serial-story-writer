@@ -10,6 +10,7 @@ from app.db.repositories.stories import ArcBeatRepository, StoryRepository
 from app.db.repositories.workflow import (
     ApprovalRepository,
     AuditRepository,
+    DraftRepository,
     EvaluationRepository,
     WorkflowRepository,
 )

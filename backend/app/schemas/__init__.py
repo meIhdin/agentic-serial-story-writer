@@ -26,6 +26,8 @@ from app.schemas.domain import (
     DirectiveCreate,
     Episode,
     EpisodeCreate,
+    EpisodeDraft,
+    EpisodeDraftCreate,
     EvaluationCreate,
     EvaluationIssue,
     EvaluationResult,

@@ -66,9 +66,10 @@ S = WorkflowState
 
 # Legal workflow moves. ARC_PLAN runs CREATED -> PLANNING -> AWAITING_APPROVAL
 # -> APPROVED -> COMPLETED; EPISODE runs through GENERATING/CRITIQUING and
-# RECONCILING. FAILED is reachable from every non-terminal state.
+# RECONCILING. CREATED -> RECONCILING is used by retroactive-edit reconciliation
+# (the human edit already happened). FAILED is reachable from every non-terminal state.
 WORKFLOW_TRANSITIONS: dict[WorkflowState, frozenset[WorkflowState]] = {
-    S.CREATED: frozenset({S.PLANNING, S.GENERATING, S.FAILED}),
+    S.CREATED: frozenset({S.PLANNING, S.GENERATING, S.RECONCILING, S.FAILED}),
     S.PLANNING: frozenset({S.AWAITING_APPROVAL, S.FAILED}),
     S.GENERATING: frozenset({S.CRITIQUING, S.FAILED}),
     S.CRITIQUING: frozenset({S.REGENERATING, S.AWAITING_APPROVAL, S.FAILED}),

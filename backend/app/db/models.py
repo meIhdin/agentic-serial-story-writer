@@ -22,8 +22,9 @@ from sqlalchemy import (
     Text,
     TypeDecorator,
     UniqueConstraint,
+    text,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.schemas.enums import (
     ApprovalDecision,
@@ -222,6 +223,15 @@ class WorkflowExecutionRow(_Timestamps, Base):
     __table_args__ = (
         UniqueConstraint("story_id", "idempotency_key"),
         Index("ix_workflow_executions_story_id_episode_num", "story_id", "episode_num"),
+        # At most one in-flight episode workflow per episode.
+        Index(
+            "uq_workflow_active_episode",
+            "story_id",
+            "episode_num",
+            unique=True,
+            sqlite_where=text("kind = 'EPISODE' AND state NOT IN ('COMPLETED', 'FAILED')"),
+            postgresql_where=text("kind = 'EPISODE' AND state NOT IN ('COMPLETED', 'FAILED')"),
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
@@ -253,6 +263,8 @@ class ApprovalHistoryRow(Base):
     episode_id: Mapped[int | None] = mapped_column(
         ForeignKey("episodes.id", ondelete="CASCADE"), index=True
     )
+    # Kept separately from episode_id: a rejected draft has no canon episode row.
+    episode_num: Mapped[int | None] = mapped_column(Integer)
     workflow_id: Mapped[str | None] = mapped_column(
         ForeignKey("workflow_executions.id", ondelete="SET NULL")
     )
@@ -264,6 +276,30 @@ class ApprovalHistoryRow(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, nullable=False)
 
 
+class EpisodeDraftRow(Base):
+    """Every generated/edited attempt. Drafts live here, never in `episodes`,
+    until a human approves one — failed or rejected drafts cannot touch canon."""
+
+    __tablename__ = "episode_drafts"
+    __table_args__ = (UniqueConstraint("workflow_id", "attempt"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    story_id: Mapped[str] = mapped_column(
+        ForeignKey("stories.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    workflow_id: Mapped[str] = mapped_column(
+        ForeignKey("workflow_executions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    episode_num: Mapped[int] = mapped_column(Integer, nullable=False)
+    attempt: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    cliffhanger: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    source: Mapped[str] = mapped_column(String(16), default="LLM", nullable=False)  # LLM | HUMAN
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, nullable=False)
+
+
 class EvaluationResultRow(Base):
     __tablename__ = "evaluation_results"
 
@@ -271,8 +307,12 @@ class EvaluationResultRow(Base):
     story_id: Mapped[str] = mapped_column(
         ForeignKey("stories.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    episode_id: Mapped[int] = mapped_column(
-        ForeignKey("episodes.id", ondelete="CASCADE"), nullable=False, index=True
+    episode_num: Mapped[int] = mapped_column(Integer, nullable=False)
+    episode_id: Mapped[int | None] = mapped_column(
+        ForeignKey("episodes.id", ondelete="CASCADE"), index=True
+    )
+    draft_id: Mapped[int | None] = mapped_column(
+        ForeignKey("episode_drafts.id", ondelete="CASCADE"), index=True
     )
     workflow_id: Mapped[str | None] = mapped_column(
         ForeignKey("workflow_executions.id", ondelete="SET NULL")

@@ -111,6 +111,12 @@ class EpisodeRepository(BaseRepository):
         self._flush()
         return Episode.model_validate(row)
 
+    def set_summary(self, story_id: str, episode_num: int, summary: str) -> Episode:
+        row = self._require(story_id, episode_num)
+        row.summary = summary
+        self._flush()
+        return Episode.model_validate(row)
+
     def mark_downstream_dirty(self, story_id: str, after_episode_num: int) -> list[int]:
         """APPROVED episodes after an edited one become DIRTY (never auto-regenerated)."""
         rows = self.session.scalars(

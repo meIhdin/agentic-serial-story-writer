@@ -1,4 +1,4 @@
-"""One-shot, idempotent import of V1's `outputs/story_state.json` into SQLite.
+"""One-shot, idempotent import of V1's story state (`backend/seed/v1_story_state.json`) into SQLite.
 
     cd backend && alembic upgrade head && python -m app.db.migrate_v1_json
 
@@ -42,7 +42,7 @@ from app.schemas.domain import (
 )
 from app.schemas.enums import ApprovalDecision, DirectiveStatus, EpisodeStatus
 
-DEFAULT_SOURCE = Path(__file__).resolve().parents[3] / "outputs" / "story_state.json"
+DEFAULT_SOURCE = Path(__file__).resolve().parents[2] / "seed" / "v1_story_state.json"
 IMPORT_ACTOR = "v1-import"
 _NAMESPACE = uuid.UUID("6f0f3b52-5a0e-4d2e-9d3e-3c0a5d8f2b11")
 

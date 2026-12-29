@@ -51,7 +51,9 @@ class GenerateEpisodeRequest(BaseModel):
 
 
 class ApproveEpisodeRequest(BaseModel):
-    expected_version: int = Field(ge=1, description="optimistic-lock guard")
+    expected_version: int = Field(
+        ge=1, description="version of the workflow awaiting approval (optimistic-lock guard)"
+    )
     idempotency_key: str = Field(min_length=8, max_length=128)
     notes: str = ""
 

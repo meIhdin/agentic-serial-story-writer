@@ -76,6 +76,22 @@ class ArcBeatRepository(BaseRepository):
         self._flush()
         return self.list(story_id)
 
+    def upsert_many(self, story_id: str, beats: list[ArcBeatCreate]) -> list[ArcBeat]:
+        """Add/update only the given beats (used to persist planner batches incrementally)."""
+        existing = {
+            r.episode_num: r
+            for r in self.session.scalars(select(ArcBeatRow).where(ArcBeatRow.story_id == story_id))
+        }
+        for beat in beats:
+            row = existing.get(beat.episode_num)
+            if row is None:
+                self.session.add(ArcBeatRow(story_id=story_id, **beat.model_dump()))
+            else:
+                for field, value in beat.model_dump().items():
+                    setattr(row, field, value)
+        self._flush()
+        return self.list(story_id)
+
     def list(self, story_id: str) -> list[ArcBeat]:
         rows = self.session.scalars(
             select(ArcBeatRow)
