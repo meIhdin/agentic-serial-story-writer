@@ -1,0 +1,40 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "4318:4318"   # OTLP/HTTP
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      PLANNER_MODEL: ${PLANNER_MODEL:-qwen2.5:7b}
+      WRITER_MODEL: ${WRITER_MODEL:-qwen2.5:7b}
+      CRITIC_MODEL: ${CRITIC_MODEL:-qwen2.5:3b}
+      RECONCILER_MODEL: ${RECONCILER_MODEL:-qwen2.5:3b}
+      SUMMARIZER_MODEL: ${SUMMARIZER_MODEL:-qwen2.5:3b}
+      DATABASE_URL: sqlite:////data/story_writer.db
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+    volumes:
+      - story_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - jaeger
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  story_data:
