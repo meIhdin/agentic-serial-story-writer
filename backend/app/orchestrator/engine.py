@@ -16,10 +16,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import time
 from collections.abc import Awaitable, Callable
 from contextlib import contextmanager
 from typing import Any, TypeVar
 
+from opentelemetry.trace import Status, StatusCode
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.agents.critic import CriticInput
@@ -46,6 +48,7 @@ from app.db.repositories import (
 )
 from app.db.session import session_scope
 from app.evals.guards import GuardConfig, run_guard
+from app.observability.tracing import current_workflow_id, get_tracer
 from app.orchestrator.retry import RetryPolicy, retry_async
 from app.orchestrator.state_machine import Phase, phase_of, step_for
 from app.schemas.agents import CriticVerdict
@@ -108,27 +111,76 @@ class WorkflowEngine:
         """Advance a workflow until it needs a human (AWAITING_APPROVAL) or is terminal.
         Safe to call again after a crash or a human decision."""
         lock = self._locks.setdefault(workflow_id, asyncio.Lock())
-        async with lock:
-            while True:
-                wf = self._read(workflow_id)
-                if phase_of(wf.state) is not Phase.RUN:
-                    return wf
-                spec = step_for(wf.kind, wf.state)
-                if spec is None:
-                    self._fail(workflow_id, f"No step defined for {wf.kind.value}/{wf.state.value}")
-                    continue
-                handler = getattr(self, f"_step_{spec.handler}")
-                try:
-                    await handler(wf)
-                except ConcurrentModificationError:
-                    log.info("workflow %s advanced elsewhere; stopping this driver", workflow_id)
-                    return self._read(workflow_id)
-                except _HANDLED_FAILURES as exc:
-                    log.warning("workflow %s failed in %s: %s", workflow_id, wf.state.value, exc)
-                    self._fail(workflow_id, str(exc))
-                except Exception as exc:  # a bug: still isolate it, then surface it
-                    self._fail(workflow_id, f"Unexpected error: {exc!r}")
-                    raise
+        tracer = get_tracer(__name__)
+        token = current_workflow_id.set(workflow_id)
+        run_start = time.perf_counter()
+        try:
+            async with lock:
+                with tracer.start_as_current_span("workflow.run") as run_span:
+                    run_span.set_attribute("workflow_id", workflow_id)
+                    while True:
+                        wf = self._read(workflow_id)
+                        if phase_of(wf.state) is not Phase.RUN:
+                            run_span.set_attribute("workflow.kind", wf.kind.value)
+                            run_span.set_attribute("workflow.state", wf.state.value)
+                            run_span.set_attribute("retry_count", wf.retry_count)
+                            run_span.set_attribute(
+                                "status", "error" if wf.state == WorkflowState.FAILED else "ok"
+                            )
+                            run_span.set_attribute(
+                                "duration_ms", round((time.perf_counter() - run_start) * 1000, 2)
+                            )
+                            return wf
+                        spec = step_for(wf.kind, wf.state)
+                        if spec is None:
+                            self._fail(
+                                workflow_id, f"No step defined for {wf.kind.value}/{wf.state.value}"
+                            )
+                            continue
+                        handler = getattr(self, f"_step_{spec.handler}")
+                        step_start = time.perf_counter()
+                        with tracer.start_as_current_span(f"workflow.step.{spec.handler}") as span:
+                            span.set_attribute("workflow_id", workflow_id)
+                            span.set_attribute("workflow.kind", wf.kind.value)
+                            span.set_attribute("workflow.state", wf.state.value)
+                            span.set_attribute("retry_count", wf.retry_count)
+                            try:
+                                await handler(wf)
+                                span.set_attribute("status", "ok")
+                            except ConcurrentModificationError as exc:
+                                span.set_attribute("status", "conflict")
+                                span.set_attribute("error.type", type(exc).__name__)
+                                log.info(
+                                    "workflow %s advanced elsewhere; stopping this driver",
+                                    workflow_id,
+                                )
+                                return self._read(workflow_id)
+                            except _HANDLED_FAILURES as exc:
+                                err_type = type(exc).__name__
+                                span.set_attribute("status", "error")
+                                span.set_attribute("error.type", err_type)
+                                span.set_status(Status(StatusCode.ERROR, err_type))
+                                log.warning(
+                                    "workflow %s failed in %s: %s",
+                                    workflow_id,
+                                    wf.state.value,
+                                    exc,
+                                )
+                                self._fail(workflow_id, str(exc))
+                            except Exception as exc:  # a bug: still isolate it, then surface it
+                                err_type = type(exc).__name__
+                                span.set_attribute("status", "error")
+                                span.set_attribute("error.type", err_type)
+                                span.set_status(Status(StatusCode.ERROR, err_type))
+                                self._fail(workflow_id, f"Unexpected error: {exc!r}")
+                                raise
+                            finally:
+                                span.set_attribute(
+                                    "duration_ms",
+                                    round((time.perf_counter() - step_start) * 1000, 2),
+                                )
+        finally:
+            current_workflow_id.reset(token)
 
     async def resume_incomplete(self) -> list[WorkflowExecution]:
         """Crash recovery: re-drive every workflow that was mid-flight (not waiting on a human)."""
