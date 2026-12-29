@@ -274,6 +274,14 @@ class EvaluationRepository(BaseRepository):
         self._flush()
         return EvaluationResult.model_validate(row)
 
+    def list_for_story(self, story_id: str) -> list[EvaluationResult]:
+        rows = self.session.scalars(
+            select(EvaluationResultRow)
+            .where(EvaluationResultRow.story_id == story_id)
+            .order_by(EvaluationResultRow.id)
+        )
+        return [EvaluationResult.model_validate(r) for r in rows]
+
     def list_for_episode(self, story_id: str, episode_num: int) -> list[EvaluationResult]:
         rows = self.session.scalars(
             select(EvaluationResultRow)
